@@ -2,4 +2,4 @@
 import { anchor, code } from '../lib/content';
 const { id } = Astro.props;
 ---
-<a class="code" href={`#${anchor(id)}`} title="Comment on this passage" data-pagefind-ignore>{code(id)}</a>
+<a class="code" href={`#${anchor(id)}`} title="Comment on this passage">{code(id)}</a>

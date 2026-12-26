@@ -4,9 +4,8 @@ import '@fontsource-variable/literata/wght-italic.css';
 import '@fontsource-variable/figtree/wght.css';
 import '../styles/site.css';
 import { site } from '../lib/content';
-// `find` puts the page into the search under that name.
-interface Props { title: string; wide?: boolean; find?: 'Bible' | 'Novel' | 'Companion' }
-const { title, wide, find } = Astro.props;
+interface Props { title: string; wide?: boolean }
+const { title, wide } = Astro.props;
 const nav = [['Novels', '/novels/'], ['Bible', '/bible/'], ['Companion', '/companion/'], ['Search', '/search/'], ['For reviewers', '/review/'], ['About', '/about/']];
 ---
 <!doctype html>
@@ -25,8 +24,7 @@ const nav = [['Novels', '/novels/'], ['Bible', '/bible/'], ['Companion', '/compa
       <nav aria-label="Main">{nav.map(([label, url]) => <a href={url} aria-current={Astro.url.pathname.startsWith(url) ? 'page' : undefined}>{label}</a>)}</nav>
     </header>
     <p class="draft"><strong>Private draft.</strong> Not yet reviewed by a priest. Not approved by the Church.</p>
-    <main id="content" class={wide ? 'wide' : ''} data-pagefind-body={find ? '' : undefined}>
-      {find && <span hidden data-pagefind-filter={`Text:${find}`} data-pagefind-meta={`title:${title}`} />}
+    <main id="content" class={wide ? 'wide' : ''}>
       <slot />
     </main>
     <footer>

@@ -15,7 +15,7 @@ const grouped = (verses: Verse[]) => {
   return out;
 };
 ---
-<Page title={p.title} wide find="Bible">
+<Page title={p.title} wide>
   <header class="chapter"><p><a href="/bible/">{voices.bible.label}</a>, CPDV</p><h1>{p.title}</h1>
     {p.chapters.length > 1 && <nav class="parts" aria-label="Chapters on this page">{p.chapters.map((c) => <a href={`#${id}-${c.chapter}`}>{c.chapter || 'Prologue'}</a>)}</nav>}</header>
   {p.chapters.map((c) => <section class="bchapter">
@@ -26,7 +26,7 @@ const grouped = (verses: Verse[]) => {
       <div class="group">
         <div class="scripture">{g.verses.map((v) => <p class="text verse" id={anchor(v.id)}><a class="n" href={`#${anchor(v.id)}`}>{v.n}</a> <VerseText text={v.t} /></p>)}</div>
         <div class="rail">
-          {novels.length > 0 && <aside class="passage" data-pagefind-ignore><h4>In the novel</h4>{g.section ? <ul><li><a href={place(g.section).url}>{place(g.section).label}</a></li></ul> : <p>Not in the novel yet.</p>}</aside>}
+          {novels.length > 0 && <aside class="passage"><h4>In the novel</h4>{g.section ? <ul><li><a href={place(g.section).url}>{place(g.section).label}</a></li></ul> : <p>Not in the novel yet.</p>}</aside>}
           <OnThisPassage verses={g.verses.map((v) => v.id)} quiet />
         </div>
       </div>

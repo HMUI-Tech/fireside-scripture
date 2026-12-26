@@ -6,7 +6,7 @@ const { verses, quiet } = Astro.props;
 const found = companionOn(verses), first = found.slice(0, 3), rest = found.slice(3);
 const topic = (l: Link) => (l.kind === 'quotes' ? `Quoted by the fire: ${l.evidence}` : `${textOf(place(l.from).block!).split(':')[0]}: ${l.evidence}`);
 ---
-{(found.length > 0 || !quiet) && <aside class="passage" data-pagefind-ignore>
+{(found.length > 0 || !quiet) && <aside class="passage">
   <h4>In the companion</h4>
   {found.length === 0 && <p>No companion chapter quotes or cites these verses.</p>}
   <ul>{first.map((l) => <li><a href={place(l.from).url}>{topic(l)}</a> <span>{place(l.from).label}</span></li>)}</ul>

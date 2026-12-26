@@ -22,7 +22,7 @@ const other = b.renumbered && `In the CPDV, ${b.renumbered.join('; ')}.`;
     <figcaption>{voices.bible.label} <span>{b.source}</span></figcaption>
     <blockquote><Runs runs={b.runs!} /></blockquote><Code id={b.id} />
   </figure>
-  <ul class="jump" data-pagefind-ignore>
+  <ul class="jump">
     {other && <li>{other}</li>}
     {verses.length > 0 && <li><a href={verseUrl(verses[0])}>Open this verse in the Bible text</a></li>}
     {sections.map((s) => <li><a href={place(s).url}>Novel: {place(s).label}</a></li>)}
@@ -37,4 +37,4 @@ const other = b.renumbered && `In the CPDV, ${b.renumbered.join('; ')}.`;
   </figure>
 )}
 {(b.kind === 'note' || b.kind === 'question') && <div class={b.kind} id={anchor(b.id)}><p class="text"><Runs runs={b.runs!} /></p></div>}
-{b.kind === 'item' && <li id={anchor(b.id)}><Runs runs={b.runs!} /> <Code id={b.id} />{other && <small data-pagefind-ignore>{other}</small>}</li>}
+{b.kind === 'item' && <li id={anchor(b.id)}><Runs runs={b.runs!} /> <Code id={b.id} />{other && <small>{other}</small>}</li>}

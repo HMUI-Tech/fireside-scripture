@@ -15,8 +15,6 @@
     "astro": "7.5.3"
   },
   "devDependencies": {
-    "docx": "9.21.0",
-    "pagefind": "1.6.0",
-    "wrangler": "4.177.0"
+    "docx": "9.21.0"
   }
 }

@@ -17,10 +17,10 @@ const numbers = (b: Block) => [...new Set((b.runs ?? []).flatMap((r) => r.ccc ??
 const fire = (num: number) => linksToCcc(num).find((l) => l.from.startsWith('c'));
 const views = [['novel', 'Novel'], ['side', 'Side by side'], ['bible', 'Bible text']];
 ---
-<Page title={`${n.title}, novel book ${n.book}`} wide find="Novel">
+<Page title={`${n.title}, novel book ${n.book}`} wide>
   <header class="chapter"><p><a href={`/novels/${n.book}/`}>Novel, Book {n.book}</a></p><h1>Chapter {n.number}: {n.title}</h1>
     {p.parts > 1 && <nav class="parts" aria-label="Parts of this chapter">{siblings.map((s) => <a href={s.url} aria-current={s === p ? 'page' : undefined}>Part {s.part}</a>)}</nav>}</header>
-  {p.sections.some((s) => s.kind === 'retelling') && <fieldset class="views" data-pagefind-ignore><legend>Show</legend>
+  {p.sections.some((s) => s.kind === 'retelling') && <fieldset class="views"><legend>Show</legend>
     {views.map(([v, label]) => <label class={v}><input type="radio" name="view" id={`view-${v}`} value={v} checked={v === 'novel'} /><span>{label}</span></label>)}
   </fieldset>}
   {p.sections.filter((s) => s.kind === 'retelling').map((s) => (
@@ -31,7 +31,7 @@ const views = [['novel', 'Novel'], ['side', 'Side by side'], ['bible', 'Bible te
           <p class="voice">{voice.label}{n.book > 1 && <span class="hint"> Underlined words differ from the CPDV.</span>}</p>
           {s.blocks.map((b) => <p class="text" id={anchor(b.id)}><Runs runs={b.runs!} /><Code id={b.id} /></p>)}
         </div>
-        <div class="col scripture" data-pagefind-ignore>
+        <div class="col scripture">
           <p class="voice">{voices.bible.label} <span>{rangeLabel(s.verses)}, CPDV{s.verses[0].startsWith('esth.') && <Fragment>. <a href="/numbering/">Why the number differs</a></Fragment>}</span></p>
           <p class="text">{s.verses.map((id, i) => <span class="verse"><a class="n" href={verseUrl(id)}>{(i === 0 || verse(id).n === 1) && s.verses.length > 1 ? id.split('.').slice(1).join(':') : verse(id).n}</a> <VerseText text={verse(id).t} /> </span>)}</p>
         </div>
@@ -46,7 +46,7 @@ const views = [['novel', 'Novel'], ['side', 'Side by side'], ['bible', 'Bible te
         <div class="tnote" id={anchor(b.id)}>
           <p class="who">{voices.thread.label}</p>
           <p class="text"><Runs runs={b.runs!} /></p><Code id={b.id} />
-          {numbers(b).length > 0 && <ul class="jump" data-pagefind-ignore>{numbers(b).map((num) => { const l = fire(num), c = chapterOnCcc(num);
+          {numbers(b).length > 0 && <ul class="jump">{numbers(b).map((num) => { const l = fire(num), c = chapterOnCcc(num);
             return l ? <li><a href={place(l.from).url}>CCC {num} around the fire: {place(l.from).label}</a></li>
               : c && <li><a href={companionUrl(c)}>CCC {num} is in the range of: {c.title}</a></li>; })}</ul>}
         </div>

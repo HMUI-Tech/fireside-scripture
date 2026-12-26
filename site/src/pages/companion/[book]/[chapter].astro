@@ -17,7 +17,7 @@ const threads = [...new Map(c.ccc.flatMap(linksToCcc).filter((l) => l.kind === '
 const firstBold = (id: string) => (place(id).block!.runs ?? []).find((r) => r.b)?.t ?? textOf(place(id).block!).slice(0, 80);
 const name = (x: Companion) => `${x.number ? `${x.number}. ` : ''}${x.title}`;
 ---
-<Page title={c.title} find="Companion">
+<Page title={c.title}>
   <header class="chapter"><p><a href={`/companion/${c.book}/`}>Catechism companion, Book {c.book}</a></p><h1>{name(c)}</h1><p><Runs runs={range.runs!} /></p></header>
   {parts.map(({ part, title, runs }) => (
     <section class={`part ${part}`}>
@@ -28,7 +28,7 @@ const name = (x: Companion) => `${x.number ? `${x.number}. ` : ''}${x.title}`;
       })}
     </section>
   ))}
-  {threads.length > 0 && <aside class="passage" data-pagefind-ignore><h4>Thread notes in the novels on the same paragraphs</h4>
+  {threads.length > 0 && <aside class="passage"><h4>Thread notes in the novels on the same paragraphs</h4>
     <ul>{threads.map((l) => <li><a href={place(l.from).url}>{firstBold(l.from)}</a> <span>{place(l.from).label}, {l.to.replace('ccc.', 'CCC ')}</span></li>)}</ul></aside>}
   <Pager prev={prev && { url: companionUrl(prev), title: name(prev) }} next={next && { url: companionUrl(next), title: name(next) }} />
 </Page>

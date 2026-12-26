@@ -1,58 +1,91 @@
 ---
 import Page from '../layouts/Page.astro';
-const texts = ['Everything', 'Bible', 'Novel', 'Companion'];
+const texts = [['', 'Everything'], ['bible', 'Bible'], ['novel', 'Novels'], ['companion', 'Companion']];
 ---
 <Page title="Search">
-  <header class="chapter"><h1>Search</h1></header>
+  <header class="chapter"><h1>Search</h1><p>Type any words you remember, or a place such as John 3:16.</p></header>
   <form id="search" role="search">
-    <label for="q">Word or phrase. Use "quotation marks" for an exact phrase.</label>
+    <label for="q">Words, a sentence or a Bible verse</label>
     <input id="q" type="search" autocomplete="off" />
-    <fieldset class="views"><legend>Search in</legend>{texts.map((t, i) => <label><input type="radio" name="text" value={i ? t : ''} checked={!i} /><span>{t}</span></label>)}</fieldset>
+    <fieldset class="views"><legend>Search in</legend>{texts.map(([v, t]) => <label><input type="radio" name="text" value={v} checked={!v} /><span>{t}</span></label>)}</fieldset>
   </form>
-  <p id="count" role="status"></p><div id="results"></div><button id="more" hidden>Show more</button>
+  <p id="count" role="status"></p><div id="results"></div>
+  <details class="help"><summary>How the search works</summary>
+    <p>Passages with your exact words come first. After those come passages that have all your main words in any order, with the closest matches at the top. Endings are ignored, so “love” also finds “loved”.</p>
+    <p>It looks for words, not ideas: “forgiveness” does not find a passage that only says “mercy”. The search runs on your own device. What you type is not sent to anyone.</p></details>
   <noscript><p>Search needs JavaScript. Everything else on this site works without it.</p></noscript>
 </Page>
 <script>
+  import { findPhrase, findReference, findWords, prepare, type Entry, type Found, type Row } from '../lib/find';
   const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
-  const form = $<HTMLFormElement>('search'), q = $<HTMLInputElement>('q'), count = $('count'), out = $('results'), more = $<HTMLButtonElement>('more');
-  let engine: any, results: any[] = [], shown = 0, run = 0;
-  // Small words match everywhere, so they only count inside quotation marks.
-  const small = new Set('a an and are as at be but by for from he her his i in is it of on or our she that the their them they this to us was we were with you your'.split(' '));
-  const useful = (term: string) => { if (term.includes('"')) return term; const kept = term.split(/\s+/).filter((w) => !small.has(w.toLowerCase())); return kept.length ? kept.join(' ') : term; };
-  const weight = (s: any) => s.weighted_locations.reduce((n: number, l: any) => n + l.balanced_score, 0);
-  const load = async () => { engine ??= await import(/* @vite-ignore */ `${location.origin}/pagefind/pagefind.js`); };
-  async function show() {
-    const mine = run, next = await Promise.all(results.slice(shown, shown + 8).map((r) => r.data()));
-    if (mine !== run) return;
-    for (const page of next) {
-      const box = document.createElement('section'), h = document.createElement('h2'), kind = document.createElement('p');
-      h.textContent = page.meta.title; kind.className = 'who'; kind.textContent = page.filters.Text?.[0] ?? '';
-      box.append(kind, h);
-      const sections = page.sub_results.filter((s: any) => s.url.includes('#'));
-      for (const s of (sections.length ? sections : page.sub_results).sort((a: any, b: any) => weight(b) - weight(a)).slice(0, 3)) {
-        const a = document.createElement('a'), p = document.createElement('p');
-        a.href = s.url; a.textContent = s.title; p.innerHTML = s.excerpt;   // Pagefind escapes the text and adds only <mark>
-        box.append(a, p);
-      }
-      out.append(box);
+  const form = $<HTMLFormElement>('search'), q = $<HTMLInputElement>('q'), count = $('count'), out = $('results');
+  const PAGE = 15, texts = ['companion', 'bible', 'novel'];
+  const loaded = new Map<string, Promise<Entry[]>>();
+  let run = 0;
+
+  const load = (name: string) => {
+    if (!loaded.has(name)) {
+      const job = fetch(`/search-data/${name}.json`).then(async (r) => {
+        if (!r.ok) throw new Error(String(r.status));
+        const unlock = (window as any).unlockData as undefined | ((b: ArrayBuffer) => Promise<string>);
+        return prepare(JSON.parse(unlock ? await unlock(await r.arrayBuffer()) : await r.text()) as Row[]);
+      });
+      job.catch(() => loaded.delete(name));         // so that the next try can load it again
+      loaded.set(name, job);
     }
-    shown += next.length; more.hidden = shown >= results.length;
+    return loaded.get(name)!;
+  };
+
+  const el = (tag: string, text = '', cls = '') => { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; return e; };
+  const link = (row: Row, text = row[1]) => { const a = el('a', text) as HTMLAnchorElement; a.href = row[0]; return a; };
+
+  // Shows the passage with the found words marked. Long passages are cut around the first one.
+  function passage({ row, marks }: Found) {
+    const p = el('p', '', 'text'), text = row[3], hits = [...text.matchAll(marks)];
+    const first = hits[0]?.index ?? 0, from = text.length < 420 || first < 160 ? 0 : text.indexOf(' ', first - 140) + 1;
+    const to = text.length - from < 420 ? text.length : text.lastIndexOf(' ', from + 400);
+    let pos = from;
+    if (from) p.append('… ');
+    for (const h of hits) if (h.index >= from && h.index + h[0].length <= to) { p.append(text.slice(pos, h.index), el('mark', h[0])); pos = h.index + h[0].length; }
+    p.append(text.slice(pos, to), to < text.length ? ' …' : '');
+    return p;
   }
+  function group(title: string, found: Found[]) {
+    const box = el('section'), list = el('div'), more = el('button', 'Show more') as HTMLButtonElement;
+    let shown = 0;
+    const next = () => {
+      for (const f of found.slice(shown, shown + PAGE)) { const a = el('article'); a.append(el('p', f.row[2], 'who'), link(f.row), passage(f)); list.append(a); }
+      shown += PAGE; more.hidden = shown >= found.length;
+    };
+    more.type = 'button'; more.addEventListener('click', next); next();
+    box.append(el('h2', `${title} (${found.length})`), list, more);
+    return box;
+  }
+
   async function search() {
-    const mine = ++run, term = q.value.trim(), text = new FormData(form).get('text');
-    if (!term) { out.replaceChildren(); count.textContent = ''; more.hidden = true; return; }
+    const mine = ++run, term = q.value.trim(), only = String(new FormData(form).get('text') ?? '');
+    if (term.replace(/[^\p{L}\p{N}]/gu, '').length < 2) { out.replaceChildren(); count.textContent = ''; return; }
+    count.textContent = 'Searching …';
     try {
-      await load();
-      const found = await engine.search(useful(term), text ? { filters: { Text: text } } : {});
+      const entries = (await Promise.all((only ? [only] : texts).map(load))).flat();
+      const place = findReference(only === 'bible' || !only ? entries : await load('bible'), term);
       if (mine !== run) return;
-      results = found.results; shown = 0; out.replaceChildren();
-      count.textContent = results.length ? `${results.length} ${results.length === 1 ? 'page' : 'pages'} found` : 'Nothing found. Try another word.';
-      await show();
-    } catch { count.textContent = 'Search did not load. Check your connection and try again.'; }
+      const exactOnly = /^["“„].+["”“]$/.test(term);
+      const exact = findPhrase(entries, term), have = new Set(exact.map((f) => f.row));
+      const near = exactOnly ? [] : findWords(entries, term).filter((f) => !have.has(f.row));
+      const some = exactOnly || exact.length || near.length ? [] : findWords(entries, term, 1);
+      out.replaceChildren();
+      if (place) { const p = el('p', '', 'goto'); p.append(link(place, `Go to ${term.includes(':') ? place[1] : place[1].split(':')[0]}`)); out.append(p); }
+      if (exact.length) out.append(group('Your exact words', exact));
+      if (near.length) out.append(group(exact.length ? 'All your words, in another order' : 'No exact match. All your words in one passage', near));
+      if (some.length) out.append(group('No passage has all your words. These have most of them', some));
+      const n = exact.length + near.length + some.length;
+      count.textContent = n ? `${n} ${n === 1 ? 'passage' : 'passages'} found` : place ? '' : 'Nothing found. Try fewer words, or another word for the same thing.';
+    } catch { if (mine === run) count.textContent = 'The search could not load. Check your connection and try again.'; }
   }
   let timer = 0;
-  q.addEventListener('input', () => { clearTimeout(timer); timer = window.setTimeout(search, 300); });
-  form.addEventListener('change', search);
-  form.addEventListener('submit', (e) => { e.preventDefault(); search(); });
-  more.addEventListener('click', show);
+  q.addEventListener('focus', () => { load('companion').catch(() => {}); load('bible').catch(() => {}); }, { once: true });
+  q.addEventListener('input', () => { clearTimeout(timer); timer = window.setTimeout(search, 250); });
+  form.addEventListener('change', (e) => { if (e.target !== q) search(); });
+  form.addEventListener('submit', (e) => { e.preventDefault(); clearTimeout(timer); search(); });
 </script>

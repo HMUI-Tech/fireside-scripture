@@ -1,30 +1,16 @@
-# Put the private site online with Cloudflare Pages
+# Put the private site online
 
-You need a free Cloudflare account and `bible-study-cloudflare.zip`. No terminal is needed.
+`python tools/deploy.py` makes `out/bible-study-cloudflare.zip` and prints a password.
+Every page and the search text are encrypted inside the zip, so the lock works on any web host.
 
 1. Sign in at https://dash.cloudflare.com and open **Workers & Pages**.
-2. Create an application, choose **Pages**, then the option to **upload** files (drag and drop).
-3. Give it a name that does not describe the project, for example `reading-draft-27`. The name becomes the address.
-4. Drop in the zip. Do not unzip it. Deploy.
-5. Open the address in a private browser window. **It must ask for a password.** If it does not, delete the project at once.
-6. Any user name works. The password is the one you were given with the zip.
+2. Open your project and create a new deployment, or create a new project by uploading files.
+3. Drop in the zip and deploy.
+4. Open the address in a private browser window. **You must see "Private draft" and a password box, and nothing else.**
+   If you can read any text, take the site offline at once.
 
-## Update the site
-Run `python tools/deploy.py`, open the project in Cloudflare, create a new deployment and drop in the new zip.
-Use `SITE_PASSWORD="..." python tools/deploy.py` to keep the same password.
+To keep the same password next time: `SITE_PASSWORD="..." python tools/deploy.py`
 
-## Close it again
-Delete the Pages project in its settings.
+To see it without the internet: `python -m http.server 8000 --bind 127.0.0.1 --directory out/site`, then open http://localhost:8000
 
-## If drag and drop does not work
-    python tools/deploy.py
-    cd site && npx wrangler login
-    npx wrangler pages deploy ../out/site
-
-## Show it without the internet
-    python tools/deploy.py
-    python -m http.server 8000 --bind 127.0.0.1 --directory out/site
-Then open http://localhost:8000. There is no password here, but only your own computer can reach it.
-
-## Why not Netlify
-Netlify's drag and drop does not run the password check, so the Catechism quotations would be public.
+Anyone who has the password can read and copy the texts, so give it only to reviewers.
