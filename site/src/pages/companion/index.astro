@@ -1,0 +1,10 @@
+---
+import Page from '../../layouts/Page.astro';
+import { companionOpenings, companions, companionUrl, headingOf } from '../../lib/content';
+---
+<Page title="Companion" wide>
+  <header class="chapter"><h1>The companion</h1><p>A village elder explains the Catechism of the Catholic Church to a few listeners by the fire. The people are invented. The teaching is not.</p>
+    {!companions.length && <p><strong>The companion is being reviewed and will be added here.</strong></p>}</header>
+  <div class="shelf">{Object.entries(companionOpenings).map(([book, o]) => <section><h2><a href={`/companion/${book}/`}>{headingOf(o)}</a></h2>
+    <ul>{companions.filter((c) => c.book === Number(book)).map((c) => <li><a href={companionUrl(c)}>{c.number ? `${c.number}. ` : ''}{c.title}</a></li>)}</ul></section>)}</div>
+</Page>

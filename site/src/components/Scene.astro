@@ -1,0 +1,30 @@
+---
+// Dawn over the water, with the Elder and three listeners at the fire.
+const people = [[318, 1.12], [418, .92], [560, .96], [652, 1.02]];
+---
+<svg viewBox="0 0 1200 460" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Dawn over water. Four people sit around a fire on the shore.">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14525b" /><stop offset=".62" stop-color="#e8785a" /><stop offset="1" stop-color="#ffd98a" /></linearGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3a56f" /><stop offset=".4" stop-color="#2f757a" /><stop offset="1" stop-color="#0e3b43" /></linearGradient>
+  </defs>
+  <rect width="1200" height="262" fill="url(#sky)" />
+  <circle cx="850" cy="262" r="86" fill="#fff0c2" />
+  <path d="M0 262V226C90 196 170 214 250 232S420 262 520 262Z" fill="#a9584f" />
+  <path d="M1200 262V214C1130 196 1070 224 1010 240S930 262 900 262Z" fill="#a9584f" />
+  <rect y="262" width="1200" height="198" fill="url(#sea)" />
+  <g fill="#fff0c2"><path d="M770 272h160l-14 7H784Z" /><path d="M796 290h112l-12 6h-86Z" opacity=".85" /><path d="M816 309h74l-9 5h-54Z" opacity=".65" /><path d="M830 328h46l-6 4h-33Z" opacity=".45" /></g>
+  <g fill="#fff0c2">{[[120, 46], [260, 92], [402, 38], [560, 70], [700, 30], [1010, 58], [1120, 104]].map(([x, y]) => <circle cx={x} cy={y} r="2.4" />)}</g>
+  <path d="M0 460V376C140 350 300 366 480 372S800 384 940 428L1010 460Z" fill="#07262c" />
+  <ellipse cx="490" cy="404" rx="150" ry="20" fill="#8d4a35" />
+  <g fill="#0a1c20">{people.map(([x, s], i) => (
+    <g transform={`translate(${x} 412) scale(${i < 2 ? s : -s} ${s})`}>
+      <path d="M-34 0v-30h40V0h-7v-22h-26V0Z" />
+      <path d="M-32-28C-36-70-26-94-8-96C8-94 12-74 14-52L40-46C48-44 48-36 46-30L42 0H30L32-28Z" />
+      <circle cx="-3" cy="-112" r="15" />
+      {i === 0 && <path d="M46 4L56-118l5 1L52 4Z" />}
+      {i === 0 && <path d="M-18-112c2 22 14 34 26 30c6-8 6-18 4-26Z" />}
+    </g>))}</g>
+  <path d="M458 408l64-14 3 7-64 14ZM456 398l3-7 66 12-2 8Z" fill="#3a1d16" />
+  <path d="M490 398C458 390 466 358 482 340C482 354 492 352 490 322C512 340 526 372 512 392C507 397 498 400 490 398Z" fill="#f0623c" />
+  <path d="M491 398C476 392 480 376 489 364C492 374 505 380 502 392C499 397 495 399 491 398Z" fill="#ffd98a" />
+</svg>

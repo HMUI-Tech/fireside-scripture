@@ -1,0 +1,11 @@
+---
+import { cccSet, cccUrl, verseUrl, type Run } from '../lib/content';
+interface Props { runs: Run[] }
+const { runs } = Astro.props;
+---
+{runs.map((r) => {
+  const inner = r.b ? <strong>{r.i ? <em>{r.t}</em> : r.t}</strong> : r.i ? <em>{r.t}</em> : r.d ? <span class="chg">{r.t}</span> : <Fragment>{r.t}</Fragment>;
+  if (r.ref) return <a href={verseUrl(r.ref)}>{inner}</a>;
+  const number = r.ccc?.find((n) => cccSet.has(n));
+  return number ? <a class="ccc" href={cccUrl(number)}>{inner}</a> : inner;
+})}

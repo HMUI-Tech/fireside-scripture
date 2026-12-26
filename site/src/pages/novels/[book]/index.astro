@@ -1,0 +1,12 @@
+---
+import Page from '../../../layouts/Page.astro';
+import Front from '../../../components/Front.astro';
+import { headingOf, novelFronts, novels, novelUrl } from '../../../lib/content';
+export const getStaticPaths = () => Object.keys(novelFronts).map((book) => ({ params: { book } }));
+const front = novelFronts[Astro.params.book!], list = novels.filter((n) => n.book === Number(Astro.params.book));
+---
+<Page title={headingOf(front)}>
+  <header class="chapter"><p><a href="/novels/">Novels</a></p><h1>{headingOf(front)}</h1></header>
+  <ol class="contents">{list.map((n) => <li><a href={novelUrl(n)}>{n.title}</a></li>)}</ol>
+  <section class="front"><Front blocks={front} /></section>
+</Page>

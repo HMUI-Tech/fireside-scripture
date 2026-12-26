@@ -1,0 +1,29 @@
+---
+import fs from 'node:fs';
+import path from 'node:path';
+import Page from '../layouts/Page.astro';
+const rows = fs.readFileSync(path.resolve(process.env.CONTENT_ROOT ?? path.join(process.cwd(), '..'), 'data/esther_numbering.csv'), 'utf8')
+  .trim().split(/\r?\n/).slice(1).map((l) => { const [, cpdv, section] = l.match(/^([\d:]+),(.*),[\d.]+$/)!; return { cpdv, section: section.replace(/^"|"$/g, '') }; });
+// Verses that follow each other in the same novel section become one line.
+const spans: { section: string; from: string; to: string }[] = [];
+for (const r of rows) { const last = spans.at(-1); if (last && last.section === r.section) last.to = r.cpdv; else spans.push({ section: r.section, from: r.cpdv, to: r.cpdv }); }
+const single = fs.readFileSync(path.resolve(process.env.CONTENT_ROOT ?? path.join(process.cwd(), '..'), 'data/verse_numbering.csv'), 'utf8').trim().split(/\r?\n/).slice(1).map((l) => l.split(','));
+const psalms = [['1 to 8', '1 to 8'], ['9', '9 and 10'], ['10 to 112', '11 to 113'], ['113', '114 and 115'], ['114 and 115', '116'], ['116 to 145', '117 to 146'], ['146 and 147', '147'], ['148 to 150', '148 to 150']];
+---
+<Page title="Why verse numbers differ">
+  <header class="chapter"><h1>Why verse numbers differ</h1>
+    <p>The CPDV follows the old Latin Bible. The words are the same passages, but some numbers differ from other Bibles and from the Catechism. This site uses the CPDV number and tells you the other one.</p></header>
+  <h2>Psalms</h2>
+  <p>Example: “Your word is a lamp” is in Psalm 118 here, and in Psalm 119 in many Bibles. Verse numbers inside a psalm can also differ by one or two.</p>
+  <table><thead><tr><th>CPDV</th><th>Many other Bibles</th></tr></thead><tbody>{psalms.map(([a, b]) => <tr><td>{a}</td><td>{b}</td></tr>)}</tbody></table>
+  <h2>John 6</h2>
+  <p>Verse 51 in many Bibles is verses 51 and 52 here. After that, the CPDV number is one higher, so 6:53 elsewhere is 6:54 here.</p>
+  <h2>Mark 9</h2>
+  <p>The CPDV number is one lower: 9:24 elsewhere is 9:23 here.</p>
+  <h2>Esther</h2>
+  <p>The novel uses 16 chapters. This copy of the CPDV has 15, with the longer passages in story order. This table was matched by wording and still needs a person to confirm it.</p>
+  <table><thead><tr><th>CPDV Esther</th><th>Novel section</th></tr></thead><tbody>{spans.map((s) => <tr><td>{s.from === s.to ? s.from : `${s.from} to ${s.to}`}</td><td>{s.section}</td></tr>)}</tbody></table>
+  <h2>Single passages</h2>
+  <p>The companion lists these passages with the Catechism’s numbers. We looked up their CPDV numbers by wording.</p>
+  <table><thead><tr><th>In the companion</th><th>CPDV</th></tr></thead><tbody>{single.map(([a, b]) => <tr><td>{a}</td><td>{b}</td></tr>)}</tbody></table>
+</Page>

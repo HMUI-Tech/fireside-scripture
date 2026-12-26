@@ -1,0 +1,28 @@
+---
+import Page from '../layouts/Page.astro';
+import Scene from '../components/Scene.astro';
+import { companions, companionUrl, novels, novelUrl, textOf, type Companion, type Novel } from '../lib/content';
+import { voices } from '../lib/words';
+const c = (b: number, n: number) => companions.find((x) => x.book === b && x.number === n);
+const n = (b: number, i: number) => novels.find((x) => x.book === b && x.number === i);
+const ask = (x: Companion) => textOf(x.blocks.find((b) => b.kind === 'question')!);
+const novel = (x?: Novel) => x && ({ url: novelUrl(x), title: x.title, from: `Novel, Book ${x.book}` });
+const fire = (x?: Companion) => x && ({ url: companionUrl(x), title: x.title, from: ask(x) });
+const starts = [
+  ['The Bible feels hard to read', novel(n(1, 1))],
+  ['I want to meet Jesus first', novel(n(5, 1))],
+  ['I am not religious, but I am curious', fire(c(1, 0))],
+  ['I am a teenager with questions', fire(c(1, 1))],
+  ['I am Catholic and want to go deeper', fire(c(2, 1))],
+] as const;
+---
+<Page title="Read the Bible three ways" wide>
+  <div class="hero"><Scene /><div><h1>Read the Bible three ways</h1>
+    <p>Follow the story as a novel, check it against the exact Bible text, then sit at the fire and ask what the Church teaches.</p></div></div>
+  <div class="doors">
+    <section><h2><a href="/novels/">The novels</a></h2><p>Six books that follow all 73 books of the Bible in plain English.</p></section>
+    <section><h2><a href="/bible/">The Bible</a></h2><p>{voices.bible.note}</p></section>
+    <section><h2><a href="/companion/">The companion</a></h2><p>An elder explains the Catechism to people who ask hard questions.</p></section>
+  </div>
+  {starts.some(([, s]) => s) && <section class="starts"><h2>Where to start</h2><ul>{starts.map(([who, s]) => s && <li><b>{who}</b><span><a href={s.url}>{s.title}</a> {s.from}</span></li>)}</ul></section>}
+</Page>

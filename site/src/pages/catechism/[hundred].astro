@@ -1,0 +1,13 @@
+---
+import Page from '../../layouts/Page.astro';
+import { cccNumbers, linksToCcc, place, site, textOf } from '../../lib/content';
+export const getStaticPaths = () => [...new Set(cccNumbers.map((n) => Math.floor(n / 100)))].map((h) => ({ params: { hundred: String(h) } }));
+const h = Number(Astro.params.hundred), list = cccNumbers.filter((n) => Math.floor(n / 100) === h);
+const kinds: Record<string, string> = { quotes_ccc: 'Quoted', explains: 'Explained', cites_ccc: 'Thread note' };
+const words = (id: string) => textOf(place(id).block!).split(' ').slice(0, 9).join(' ');
+---
+<Page title={`Catechism index ${list[0]} to ${list.at(-1)}`} wide>
+  <header class="chapter"><p><a href="/catechism/">Catechism index</a></p><h1>CCC {list[0]} to {list.at(-1)}</h1><p>Where these paragraphs are used. The full text is on <a href={site.officialCatechism}>the Vatican website</a>.</p></header>
+  <dl class="index">{list.map((n) => <div id={`ccc-${n}`}><dt>CCC {n}</dt>
+    {linksToCcc(n).map((l) => <dd><b>{kinds[l.kind]}{l.kind === 'explains' && place(l.from).block!.speaker === 'The Elder' ? ' by the Elder' : ''}</b> <a href={place(l.from).url}>{l.kind === 'quotes_ccc' ? place(l.from).label : `${words(l.from)} …`}</a></dd>)}</div>)}</dl>
+</Page>

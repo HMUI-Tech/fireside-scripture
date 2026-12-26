@@ -1,0 +1,67 @@
+---
+import '@fontsource-variable/literata/wght.css';
+import '@fontsource-variable/literata/wght-italic.css';
+import '@fontsource-variable/figtree/wght.css';
+import '../styles/site.css';
+import { site } from '../lib/content';
+// `find` puts the page into the search under that name.
+interface Props { title: string; wide?: boolean; find?: 'Bible' | 'Novel' | 'Companion' }
+const { title, wide, find } = Astro.props;
+const nav = [['Novels', '/novels/'], ['Bible', '/bible/'], ['Companion', '/companion/'], ['Search', '/search/'], ['For reviewers', '/review/'], ['About', '/about/']];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <title>{title} | {site.name}</title>
+  </head>
+  <body>
+    <a class="skip" href="#content">Skip to the text</a>
+    <header class="top">
+      <a class="home" href="/">{site.name}</a>
+      <nav aria-label="Main">{nav.map(([label, url]) => <a href={url} aria-current={Astro.url.pathname.startsWith(url) ? 'page' : undefined}>{label}</a>)}</nav>
+    </header>
+    <p class="draft"><strong>Private draft.</strong> Not yet reviewed by a priest. Not approved by the Church.</p>
+    <main id="content" class={wide ? 'wide' : ''} data-pagefind-body={find ? '' : undefined}>
+      {find && <span hidden data-pagefind-filter={`Text:${find}`} data-pagefind-meta={`title:${title}`} />}
+      <slot />
+    </main>
+    <footer>
+      <nav aria-label="Legal"><a href="/catechism/">Catechism index</a><a href="/numbering/">Why verse numbers differ</a><a href="/about/">About and sources</a><a href="/impressum/">Impressum</a><a href="/privacy/">Privacy</a></nav>
+      <p>Bible text: Catholic Public Domain Version, translated by Ronald L. Conte Jr.</p>
+    </footer>
+    <dialog id="comment" aria-labelledby="comment-title" data-email={site.operator.email}>
+      <h2 id="comment-title">Comment on this passage</h2>
+      <p>Quote this code, so we know exactly which passage you mean.</p>
+      <p class="big"></p>
+      <p><button type="button" class="copy">Copy the code and link</button></p>
+      <p><a class="wa" target="_blank" rel="noreferrer">Write by WhatsApp</a> <a class="mail">Write by email</a></p>
+      <form method="dialog"><button>Close</button></form>
+    </dialog>
+    <script>
+      const box = document.querySelector<HTMLDialogElement>('#comment')!;
+      const part = <T extends HTMLElement>(s: string) => box.querySelector<T>(s)!;
+      let text = '';
+      document.addEventListener('click', (event) => {
+        const link = (event.target as HTMLElement).closest<HTMLAnchorElement>('a.code');
+        if (!link) return;
+        event.preventDefault();
+        history.replaceState(null, '', link.href);
+        const code = link.textContent!.trim();
+        text = `${code}\n${link.href}\n\nMy comment: `;
+        part('.big').textContent = code;
+        part('.copy').textContent = 'Copy the code and link';
+        part<HTMLAnchorElement>('.wa').href = `https://wa.me/?text=${encodeURIComponent(text)}`;
+        part<HTMLAnchorElement>('.mail').href = `mailto:${box.dataset.email}?subject=${encodeURIComponent(`Comment on ${code}`)}&body=${encodeURIComponent(text)}`;
+        box.showModal();
+      });
+      part('.copy').addEventListener('click', async () => {
+        try { await navigator.clipboard.writeText(text); part('.copy').textContent = 'Copied'; }
+        catch { part('.copy').textContent = 'Could not copy. Please write the code down.'; }
+      });
+    </script>
+  </body>
+</html>

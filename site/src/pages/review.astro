@@ -1,0 +1,15 @@
+---
+import Page from '../layouts/Page.astro';
+import { issues, site } from '../lib/content';
+---
+<Page title="For reviewers">
+  <header class="chapter"><h1>For reviewers</h1><p>Thank you for reading this draft. Nothing here has Church approval, and no teaching will be published before it has been reviewed.</p></header>
+  <h2>How to comment</h2>
+  <ol><li>Every passage ends with a small code, such as C1-CH08-B014.</li><li>Tap the code. You can copy it, or write by WhatsApp or email with the code filled in.</li><li>On paper or by phone, just say the code.</li></ol>
+  <p>You can also write to <a href={`mailto:${site.operator.email}`}>{site.operator.email}</a>.</p>
+  <h2>What helps most</h2>
+  <p>In the companion: is what the Elder says true to the Catechism, clear, and kind to someone who is grieving or unsure? In the novels: the Thread notes at the end of each chapter are the only teaching, so please start there.</p>
+  {issues.length > 0 && <Fragment><h2>Errors we know about</h2>
+  <p>These are not corrected yet. The author decides on each one.</p>
+  <ul class="issues">{issues.map((i) => <li><a href={i.url}>{i.where}</a><p>{i.issue}</p></li>)}</ul></Fragment>}
+</Page>

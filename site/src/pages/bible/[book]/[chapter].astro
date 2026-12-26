@@ -1,0 +1,36 @@
+---
+import Page from '../../../layouts/Page.astro';
+import Pager from '../../../components/Pager.astro';
+import VerseText from '../../../components/VerseText.astro';
+import OnThisPassage from '../../../components/OnThisPassage.astro';
+import { anchor, biblePages, chapterTitle, novels, place, sectionOf, type BiblePage, type Verse } from '../../../lib/content';
+import { voices } from '../../../lib/words';
+export const getStaticPaths = () => biblePages.map((p, i) => ({ params: { book: p.book.book, chapter: String(p.chapters[0].chapter) }, props: { p, prev: biblePages[i - 1], next: biblePages[i + 1] } }));
+const { p, prev, next } = Astro.props as { p: BiblePage; prev?: BiblePage; next?: BiblePage };
+const id = p.book.book;
+// Verses are grouped by the novel section that retells them.
+const grouped = (verses: Verse[]) => {
+  const out: { section?: string; verses: Verse[] }[] = [];
+  for (const v of verses) { const section = sectionOf(v.id); if (!out.length || out.at(-1)!.section !== section) out.push({ section, verses: [] }); out.at(-1)!.verses.push(v); }
+  return out;
+};
+---
+<Page title={p.title} wide find="Bible">
+  <header class="chapter"><p><a href="/bible/">{voices.bible.label}</a>, CPDV</p><h1>{p.title}</h1>
+    {p.chapters.length > 1 && <nav class="parts" aria-label="Chapters on this page">{p.chapters.map((c) => <a href={`#${id}-${c.chapter}`}>{c.chapter || 'Prologue'}</a>)}</nav>}</header>
+  {p.chapters.map((c) => <section class="bchapter">
+    <h2 id={`${id}-${c.chapter}`}>{chapterTitle(p.book, c)}</h2>
+    {c.modern && <p class="other"><a href="/numbering/">Psalm {c.modern.join(' and ')} in many Bibles</a></p>}
+    {(id === 'esth' || (id === 'john' && c.chapter === 6)) && <p class="other"><a href="/numbering/">Numbers in this chapter differ from many Bibles</a></p>}
+    {grouped(c.verses).map((g) => (
+      <div class="group">
+        <div class="scripture">{g.verses.map((v) => <p class="text verse" id={anchor(v.id)}><a class="n" href={`#${anchor(v.id)}`}>{v.n}</a> <VerseText text={v.t} /></p>)}</div>
+        <div class="rail">
+          {novels.length > 0 && <aside class="passage" data-pagefind-ignore><h4>In the novel</h4>{g.section ? <ul><li><a href={place(g.section).url}>{place(g.section).label}</a></li></ul> : <p>Not in the novel yet.</p>}</aside>}
+          <OnThisPassage verses={g.verses.map((v) => v.id)} quiet />
+        </div>
+      </div>
+    ))}
+  </section>)}
+  <Pager prev={prev && { url: prev.url, title: prev.title }} next={next && { url: next.url, title: next.title }} />
+</Page>

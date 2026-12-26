@@ -1,0 +1,40 @@
+---
+import Runs from './Runs.astro';
+import Code from './Code.astro';
+import { anchor, linksFrom, place, quoteRuns, sectionOf, site, verseUrl, type Block } from '../lib/content';
+import { voices } from '../lib/words';
+interface Props { block: Block }
+const { block: b } = Astro.props;
+const verses = b.kind === 'bible_quote' ? linksFrom(b.id).filter((l) => l.kind === 'quotes').map((l) => l.to) : [];
+const sections = [...new Set(verses.map(sectionOf).filter((s) => s !== undefined))];
+const quote = b.quote ? quoteRuns(b.quote) : undefined;
+const other = b.renumbered && `In the CPDV, ${b.renumbered.join('; ')}.`;
+---
+{b.kind === 'subheading' && <h3 id={anchor(b.id)}>{b.text}</h3>}
+{(b.kind === 'elder' || b.kind === 'listener') && (
+  <div class={`say ${b.kind}`} id={anchor(b.id)}>
+    <p class="who">{b.speaker}{b.kind === 'listener' ? ', a listener' : ''}{b.continued ? ', continuing' : ''}</p>
+    <p class="text">{b.item && '• '}<Runs runs={b.runs!} /></p><Code id={b.id} />
+  </div>
+)}
+{b.kind === 'bible_quote' && (
+  <figure class="quote bible" id={anchor(b.id)}>
+    <figcaption>{voices.bible.label} <span>{b.source}</span></figcaption>
+    <blockquote><Runs runs={b.runs!} /></blockquote><Code id={b.id} />
+  </figure>
+  <ul class="jump" data-pagefind-ignore>
+    {other && <li>{other}</li>}
+    {verses.length > 0 && <li><a href={verseUrl(verses[0])}>Open this verse in the Bible text</a></li>}
+    {sections.map((s) => <li><a href={place(s).url}>Novel: {place(s).label}</a></li>)}
+  </ul>
+)}
+{b.kind === 'catechism_quote' && (
+  <figure class="quote catechism" id={anchor(b.id)}>
+    <figcaption>{voices.catechism.label} <span>{b.source}</span></figcaption>
+    {quote ? <blockquote><Runs runs={quote} /></blockquote>
+      : <p>The Catechism’s own words belong here. We may not print them yet. <a href={site.officialCatechism}>Read {b.source!.split(',')[0]} on the Vatican website</a>.</p>}
+    <Code id={b.id} />
+  </figure>
+)}
+{(b.kind === 'note' || b.kind === 'question') && <div class={b.kind} id={anchor(b.id)}><p class="text"><Runs runs={b.runs!} /></p></div>}
+{b.kind === 'item' && <li id={anchor(b.id)}><Runs runs={b.runs!} /> <Code id={b.id} />{other && <small data-pagefind-ignore>{other}</small>}</li>}

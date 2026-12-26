@@ -1,0 +1,22 @@
+{
+  "name": "bible-study-site",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build"
+  },
+  "dependencies": {
+    "@fontsource-variable/figtree": "5.3.1",
+    "@fontsource-variable/literata": "5.3.1",
+    "astro": "7.5.3"
+  },
+  "devDependencies": {
+    "docx": "9.21.0",
+    "pagefind": "1.6.0",
+    "wrangler": "4.177.0"
+  }
+}

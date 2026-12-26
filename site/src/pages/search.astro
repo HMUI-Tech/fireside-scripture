@@ -1,0 +1,58 @@
+---
+import Page from '../layouts/Page.astro';
+const texts = ['Everything', 'Bible', 'Novel', 'Companion'];
+---
+<Page title="Search">
+  <header class="chapter"><h1>Search</h1></header>
+  <form id="search" role="search">
+    <label for="q">Word or phrase. Use "quotation marks" for an exact phrase.</label>
+    <input id="q" type="search" autocomplete="off" />
+    <fieldset class="views"><legend>Search in</legend>{texts.map((t, i) => <label><input type="radio" name="text" value={i ? t : ''} checked={!i} /><span>{t}</span></label>)}</fieldset>
+  </form>
+  <p id="count" role="status"></p><div id="results"></div><button id="more" hidden>Show more</button>
+  <noscript><p>Search needs JavaScript. Everything else on this site works without it.</p></noscript>
+</Page>
+<script>
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const form = $<HTMLFormElement>('search'), q = $<HTMLInputElement>('q'), count = $('count'), out = $('results'), more = $<HTMLButtonElement>('more');
+  let engine: any, results: any[] = [], shown = 0, run = 0;
+  // Small words match everywhere, so they only count inside quotation marks.
+  const small = new Set('a an and are as at be but by for from he her his i in is it of on or our she that the their them they this to us was we were with you your'.split(' '));
+  const useful = (term: string) => { if (term.includes('"')) return term; const kept = term.split(/\s+/).filter((w) => !small.has(w.toLowerCase())); return kept.length ? kept.join(' ') : term; };
+  const weight = (s: any) => s.weighted_locations.reduce((n: number, l: any) => n + l.balanced_score, 0);
+  const load = async () => { engine ??= await import(/* @vite-ignore */ `${location.origin}/pagefind/pagefind.js`); };
+  async function show() {
+    const mine = run, next = await Promise.all(results.slice(shown, shown + 8).map((r) => r.data()));
+    if (mine !== run) return;
+    for (const page of next) {
+      const box = document.createElement('section'), h = document.createElement('h2'), kind = document.createElement('p');
+      h.textContent = page.meta.title; kind.className = 'who'; kind.textContent = page.filters.Text?.[0] ?? '';
+      box.append(kind, h);
+      const sections = page.sub_results.filter((s: any) => s.url.includes('#'));
+      for (const s of (sections.length ? sections : page.sub_results).sort((a: any, b: any) => weight(b) - weight(a)).slice(0, 3)) {
+        const a = document.createElement('a'), p = document.createElement('p');
+        a.href = s.url; a.textContent = s.title; p.innerHTML = s.excerpt;   // Pagefind escapes the text and adds only <mark>
+        box.append(a, p);
+      }
+      out.append(box);
+    }
+    shown += next.length; more.hidden = shown >= results.length;
+  }
+  async function search() {
+    const mine = ++run, term = q.value.trim(), text = new FormData(form).get('text');
+    if (!term) { out.replaceChildren(); count.textContent = ''; more.hidden = true; return; }
+    try {
+      await load();
+      const found = await engine.search(useful(term), text ? { filters: { Text: text } } : {});
+      if (mine !== run) return;
+      results = found.results; shown = 0; out.replaceChildren();
+      count.textContent = results.length ? `${results.length} ${results.length === 1 ? 'page' : 'pages'} found` : 'Nothing found. Try another word.';
+      await show();
+    } catch { count.textContent = 'Search did not load. Check your connection and try again.'; }
+  }
+  let timer = 0;
+  q.addEventListener('input', () => { clearTimeout(timer); timer = window.setTimeout(search, 300); });
+  form.addEventListener('change', search);
+  form.addEventListener('submit', (e) => { e.preventDefault(); search(); });
+  more.addEventListener('click', show);
+</script>

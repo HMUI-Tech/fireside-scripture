@@ -1,0 +1,16 @@
+---
+import Page from '../layouts/Page.astro';
+import { site } from '../lib/content';
+import { voices } from '../lib/words';
+---
+<Page title="About and sources">
+  <header class="chapter"><h1>About and sources</h1><p>A free way to read the Bible, a plain-English novel of it, and a companion to the Catechism together.</p></header>
+  <h2>Who is speaking</h2>
+  <dl class="voices">{Object.values(voices).map((v) => <div><dt>{v.label}</dt><dd>{v.note}</dd></div>)}</dl>
+  <h2>Church approval</h2>
+  <p>This work has no Church approval, and it does not claim any. No priest has reviewed it yet.</p>
+  <h2>Where the texts come from</h2>
+  <p>The Bible text is the Catholic Public Domain Version, a private translation by Ronald L. Conte Jr. The Catechism of the Catholic Church is under copyright. The official text is on <a href={site.officialCatechism}>the Vatican website</a>.</p>
+  <h2>How links are made</h2>
+  <p>Links come only from references written in the texts: the verses in a section heading, a quotation’s label, a list of passages, or a Catechism paragraph number. Nothing is linked by guesswork.</p>
+</Page>

@@ -1,0 +1,10 @@
+---
+import Page from '../../layouts/Page.astro';
+import { headingOf, novelFronts, novels, novelUrl } from '../../lib/content';
+---
+<Page title="Novels" wide>
+  <header class="chapter"><h1>The novels</h1><p>Six books that follow all 73 books of the Bible. Book 1 is a retelling in simpler English. Books 2 to 6 stay close to the words of the CPDV.</p>
+    {!novels.length && <p><strong>The novels are being reviewed and will be added here.</strong></p>}</header>
+  <div class="shelf">{Object.entries(novelFronts).map(([book, front]) => <section><h2><a href={`/novels/${book}/`}>{headingOf(front)}</a></h2>
+    <ol>{novels.filter((n) => n.book === Number(book)).map((n) => <li><a href={novelUrl(n)}>{n.title}</a></li>)}</ol></section>)}</div>
+</Page>

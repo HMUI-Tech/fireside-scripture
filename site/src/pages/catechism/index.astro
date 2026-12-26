@@ -1,0 +1,9 @@
+---
+import Page from '../../layouts/Page.astro';
+import { cccNumbers, site } from '../../lib/content';
+const hundreds = [...new Set(cccNumbers.map((n) => Math.floor(n / 100)))];
+---
+<Page title="Catechism index">
+  <header class="chapter"><h1>Catechism index</h1><p>Find a Catechism paragraph by its number (CCC) and see where the companion and the novels use it. The full text is on <a href={site.officialCatechism}>the Vatican website</a>.</p></header>
+  <p class="parts">{hundreds.map((h) => <a href={`/catechism/${h}/`}>{h ? h * 100 : 1} to {h * 100 + 99 > 2865 ? 2865 : h * 100 + 99}</a>)}</p>
+</Page>

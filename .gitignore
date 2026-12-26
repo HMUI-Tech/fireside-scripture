@@ -1,0 +1,10 @@
+node_modules/
+site/dist/
+site/.astro/
+out/
+__pycache__/
+.pytest_cache/
+# Never publish these. The texts are added only after review; Catechism quotations never are.
+content-private/
+sources/novels/
+sources/companion/

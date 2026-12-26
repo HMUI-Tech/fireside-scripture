@@ -1,0 +1,34 @@
+---
+import Page from '../../../layouts/Page.astro';
+import Runs from '../../../components/Runs.astro';
+import Pager from '../../../components/Pager.astro';
+import CompanionBlock from '../../../components/CompanionBlock.astro';
+import { anchor, companions, companionUrl, linksToCcc, place, textOf, type Block, type Companion } from '../../../lib/content';
+export const getStaticPaths = () => companions.map((c, i) => ({ params: { book: String(c.book), chapter: String(c.number) }, props: { c, prev: companions[i - 1], next: companions[i + 1] } }));
+const { c, prev, next } = Astro.props as { c: Companion; prev?: Companion; next?: Companion };
+const range = c.blocks.find((b) => b.kind === 'range')!;
+// Blocks stay in the author's order; neighbouring list items share one list.
+const parts = [...new Set(c.blocks.map((b) => b.part!))].filter((p) => p !== 'head').map((part) => {
+  const blocks = c.blocks.filter((b) => b.part === part), runs: { list: boolean; blocks: Block[] }[] = [];
+  for (const b of blocks.slice(1)) { const list = b.kind === 'item'; if (runs.at(-1)?.list !== list) runs.push({ list, blocks: [] }); runs.at(-1)!.blocks.push(b); }
+  return { part, title: blocks[0], runs };
+});
+const threads = [...new Map(c.ccc.flatMap(linksToCcc).filter((l) => l.kind === 'cites_ccc').map((l) => [l.from, l])).values()];
+const firstBold = (id: string) => (place(id).block!.runs ?? []).find((r) => r.b)?.t ?? textOf(place(id).block!).slice(0, 80);
+const name = (x: Companion) => `${x.number ? `${x.number}. ` : ''}${x.title}`;
+---
+<Page title={c.title} find="Companion">
+  <header class="chapter"><p><a href={`/companion/${c.book}/`}>Catechism companion, Book {c.book}</a></p><h1>{name(c)}</h1><p><Runs runs={range.runs!} /></p></header>
+  {parts.map(({ part, title, runs }) => (
+    <section class={`part ${part}`}>
+      <h2 id={anchor(title.id)}>{title.text}</h2>
+      {runs.map((r) => {
+        const inner = r.blocks.map((b) => <CompanionBlock block={b} />);
+        return !r.list ? inner : ['remember', 'talk'].includes(part) ? <ol>{inner}</ol> : <ul>{inner}</ul>;
+      })}
+    </section>
+  ))}
+  {threads.length > 0 && <aside class="passage" data-pagefind-ignore><h4>Thread notes in the novels on the same paragraphs</h4>
+    <ul>{threads.map((l) => <li><a href={place(l.from).url}>{firstBold(l.from)}</a> <span>{place(l.from).label}, {l.to.replace('ccc.', 'CCC ')}</span></li>)}</ul></aside>}
+  <Pager prev={prev && { url: companionUrl(prev), title: name(prev) }} next={next && { url: companionUrl(next), title: name(next) }} />
+</Page>

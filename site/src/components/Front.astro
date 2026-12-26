@@ -1,0 +1,13 @@
+---
+// The author's own notes before chapter 1 of a book.
+import Runs from './Runs.astro';
+import { textOf, type Front } from '../lib/content';
+interface Props { blocks: Front[] }
+const { blocks } = Astro.props;
+---
+{blocks.map((b) => b.kind === 'table'
+  ? <table><thead><tr>{b.rows![0].map((c) => <th>{c}</th>)}</tr></thead><tbody>{b.rows!.slice(1).map((r) => <tr>{r.map((c) => <td>{c}</td>)}</tr>)}</tbody></table>
+  : b.kind === 'title' ? null
+  : b.kind === 'heading' ? <h3>{textOf(b)}</h3>
+  : b.kind.endsWith('_quote') ? <figure class={`quote ${b.kind === 'bible_quote' ? 'bible' : 'catechism'}`}><figcaption>The {b.kind === 'bible_quote' ? 'Bible' : 'Catechism'} says <span>({b.source})</span></figcaption><blockquote><Runs runs={b.runs!} /></blockquote></figure>
+  : <p class={b.kind}><Runs runs={b.runs!} /></p>)}

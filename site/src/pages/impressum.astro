@@ -1,0 +1,15 @@
+---
+import Page from '../layouts/Page.astro';
+import { site } from '../lib/content';
+const o = site.operator;
+---
+<Page title="Impressum">
+  <header class="chapter"><h1>Impressum</h1></header>
+  <h2>Provider</h2>
+  <address>{o.name}<br />{o.careOf}<br />{o.street}<br />{o.city}<br />{o.country}</address>
+  <h2>Contact</h2>
+  <p>Email: {o.email ? <a href={`mailto:${o.email}`}>{o.email}</a> : 'to be added before the public launch'}</p>
+  <h2>Responsible for the content</h2>
+  <p lang="de">Verantwortlich im Sinne des § 18 Abs. 2 MStV:</p>
+  <p>{o.name}, address as above</p>
+</Page>

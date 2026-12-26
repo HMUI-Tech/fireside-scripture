@@ -1,0 +1,8 @@
+---
+interface Props { prev?: { url: string; title: string }; next?: { url: string; title: string } }
+const { prev, next } = Astro.props;
+---
+<nav class="pager" aria-label="Previous and next" data-pagefind-ignore>
+  {prev && <a href={prev.url} rel="prev"><small>Previous</small>{prev.title}</a>}
+  {next && <a class="next" href={next.url} rel="next"><small>Next</small>{next.title}</a>}
+</nav>

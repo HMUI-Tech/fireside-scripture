@@ -1,0 +1,6 @@
+---
+// The CPDV marks a few words with <I>. That is the only tag we accept; anything else shows as text.
+const { text } = Astro.props as { text: string };
+const parts = text.split(/<I>(.*?)<\/I>/g);
+---
+{parts.map((t, i) => (i % 2 ? <em>{t}</em> : t))}

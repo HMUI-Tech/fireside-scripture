@@ -1,0 +1,13 @@
+---
+import Page from '../../../layouts/Page.astro';
+import Front from '../../../components/Front.astro';
+import { companionOpenings, companions, companionUrl, headingOf } from '../../../lib/content';
+export const getStaticPaths = () => Object.keys(companionOpenings).map((book) => ({ params: { book } }));
+const opening = companionOpenings[Astro.params.book!], list = companions.filter((c) => c.book === Number(Astro.params.book));
+---
+<Page title={headingOf(opening)}>
+  <header class="chapter"><p><a href="/companion/">Companion</a></p><h1>{headingOf(opening)}</h1></header>
+  <section class="front"><Front blocks={opening.slice(1)} /></section>
+  <h2>Chapters</h2>
+  <ul class="contents">{list.map((c) => <li><a href={companionUrl(c)}>{c.number ? `${c.number}. ` : ''}{c.title}</a></li>)}</ul>
+</Page>

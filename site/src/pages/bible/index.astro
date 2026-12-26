@@ -1,0 +1,11 @@
+---
+import Page from '../../layouts/Page.astro';
+import { bible, chapterUrls } from '../../lib/content';
+import { voices } from '../../lib/words';
+const halves = [['Old Testament', bible.filter((b) => b.order <= 46)], ['New Testament', bible.filter((b) => b.order > 46)]] as const;
+---
+<Page title="The Bible" wide>
+  <header class="chapter"><h1>The Bible</h1><p>{voices.bible.note} All 73 books of the Catholic Bible.</p></header>
+  {halves.map(([name, books]) => <section><h2>{name}</h2><div class="books">{books.map((b) => <details><summary>{b.name}</summary>
+    <p class="parts">{b.chapters.map((c) => <a href={chapterUrls.get(`${b.book}.${c.chapter}`)}>{c.chapter || 'Prologue'}</a>)}</p></details>)}</div></section>)}
+</Page>
